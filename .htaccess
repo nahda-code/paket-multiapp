@@ -1,0 +1,28 @@
+# ============================================================
+# Proteksi file sensitif dari akses langsung lewat browser.
+#   - koneksi.php    : file koneksi database tunggal (semua aplikasi)
+#   - *.sql          : file struktur/data database
+# Berlaku untuk Apache (XAMPP, cPanel, dst). Include dari PHP tidak
+# terpengaruh - hanya permintaan HTTP langsung yang ditolak. Di
+# Nginx file PHP tetap aman karena tidak mencetak apa pun; untuk
+# file .sql di Nginx, blokir manual: location ~ \.sql$ { deny all; }
+# ============================================================
+<Files "koneksi.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</Files>
+
+<FilesMatch "\.(sql|md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
