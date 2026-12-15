@@ -34,6 +34,10 @@ htdocs/
    `database.sql` yang ada di **root folder portal** (bukan di dalam folder aplikasi).
 3. Buka `http://localhost/paket-multiapp/` → **PORTAL** tampil → pilih aplikasi.
 
+> **Memperbarui database lama:** jalankan `upgrade-v3.sql` melalui phpMyAdmin
+> sebelum memakai fitur akun orang tua otomatis. Instalasi baru yang mengimpor
+> `database.sql` tidak perlu menjalankan upgrade ini.
+
 > **Ganti host/user/password/nama database** (mis. saat pindah komputer,
 > ganti password MySQL, atau pindah ke hosting)? Cukup sunting blok
 > **"KREDENSIAL DATABASE"** di bagian atas file **`koneksi.php`** di
@@ -95,6 +99,13 @@ jadi data tetap dikenali oleh semua aplikasi):
 | **Staf & Waka** (non-admin) | Staf & Waka (nomor induk, jabatan) | `users` jenis `Staf` |
 | **Staf sistem / Waka** (login admin) | Akun Staf Sistem (admin, kesiswaan, kurikulum, pustakawan, sarpras, kabeng, toolman, bk, uks, guru) | `admins` |
 | **Orang tua/wali** | Akun Orang Tua (bisa multi-anak, reset password) | `wali` + `wali_anak` |
+
+Saat menambahkan siswa, isi **Nama Orang Tua/Wali** dan **No. WA Orang
+Tua/Wali** pada bagian kontak darurat agar sistem otomatis menghubungkan akun
+wali. Nomor yang sudah mempunyai akun akan memakai akun tersebut; akun baru
+menggunakan username NISN dan kata sandi sementara acak yang wajib diganti
+saat login pertama. Catat dan berikan kata sandi sementara kepada orang tua
+secara pribadi. Jika data kontak orang tua belum diisi, akun wali tidak dibuat.
 
 Menu **Import Excel/CSV** tetap satu pintu untuk impor massal siswa/guru/staf.
 Setiap warga otomatis mendapat:

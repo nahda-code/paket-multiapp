@@ -87,6 +87,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!in_array($gol_darah, array('A', 'B', 'AB', 'O'), true)) { $gol_darah = ''; }
             $kelas_id = (int) (isset($_POST['kelas_id']) ? $_POST['kelas_id'] : 0);
 
+            /* Akun orang tua dibuat bila nama dan nomor WA kontak orang tua diisi */
+            $akunWaliDiminta = ($darurat_nama !== '' || $darurat_no !== '');
+            $waliIdTerkait = 0;
+            $waliUsernameLogin = '';
+            $waliPasswordSementara = '';
+            $waliAkunBaru = false;
+            $noWaWali = '';
+            if ($akunWaliDiminta) {
+                if ($darurat_nama === '' || $darurat_no === '' || !preg_match('/^\d{10}$/', $identitas)) {
+                    flash_err('Untuk membuat akun orang tua, isi nama orang tua, nomor WhatsApp, dan NISN 10 digit.');
+                    header('Location: siswa.php'); exit;
+                }
+
+                $noWaWali = nomor_wa($darurat_no);
+                if (!preg_match('/^62\d{8,13}$/', $noWaWali)) {
+                    flash_err('Nomor WhatsApp orang tua tidak valid. Periksa kembali nomor yang dimasukkan.');
+                    header('Location: siswa.php'); exit;
+                }
+
+                $cekNisn = mysqli_prepare($koneksi, "SELECT id FROM users WHERE identitas = ? AND jenis = 'Siswa' LIMIT 1");
+                if (!$cekNisn) {
+                    flash_err('Gagal memeriksa NISN siswa: ' . e(mysqli_error($koneksi)));
+                    header('Location: siswa.php'); exit;
+                }
+                mysqli_stmt_bind_param($cekNisn, 's', $identitas);
+                if (!mysqli_stmt_execute($cekNisn)) {
+                    flash_err('Gagal memeriksa NISN siswa: ' . e(mysqli_stmt_error($cekNisn)));
+                    header('Location: siswa.php'); exit;
+                }
+                if (mysqli_fetch_assoc(mysqli_stmt_get_result($cekNisn))) {
+                    flash_err('NISN tersebut sudah digunakan siswa lain. Pastikan NISN unik sebelum membuat akun orang tua.');
+                    header('Location: siswa.php'); exit;
+                }
+
+                /* Nomor dinormalisasi agar format 08..., +62..., dan 62... cocok */
+                $resWali = mysqli_query($koneksi, "SELECT id, username, no_wa FROM wali WHERE no_wa IS NOT NULL AND no_wa <> ''");
+                if (!$resWali) {
+                    flash_err('Gagal memeriksa akun orang tua: ' . e(mysqli_error($koneksi)));
+                    header('Location: siswa.php'); exit;
+                }
+                while ($waliAda = mysqli_fetch_assoc($resWali)) {
+                    if (nomor_wa($waliAda['no_wa']) === $noWaWali) {
+                        if ($waliIdTerkait > 0) {
+                            flash_err('Nomor WhatsApp ini terhubung ke lebih dari satu akun orang tua. Rapikan akun di menu Akun Orang Tua terlebih dahulu.');
+                            header('Location: siswa.php'); exit;
+                        }
+                        $waliIdTerkait = (int) $waliAda['id'];
+                        $waliUsernameLogin = (string) $waliAda['username'];
+                    }
+                }
+                mysqli_free_result($resWali);
+
+                if ($waliIdTerkait === 0) {
+                    $cekUsernameWali = mysqli_prepare($koneksi, "SELECT id FROM wali WHERE username = ? LIMIT 1");
+                    if (!$cekUsernameWali) {
+                        flash_err('Gagal memeriksa username akun orang tua: ' . e(mysqli_error($koneksi)));
+                        header('Location: siswa.php'); exit;
+                    }
+                    mysqli_stmt_bind_param($cekUsernameWali, 's', $identitas);
+                    if (!mysqli_stmt_execute($cekUsernameWali)) {
+                        flash_err('Gagal memeriksa username akun orang tua: ' . e(mysqli_stmt_error($cekUsernameWali)));
+                        header('Location: siswa.php'); exit;
+                    }
+                    if (mysqli_fetch_assoc(mysqli_stmt_get_result($cekUsernameWali))) {
+                        flash_err('NISN ini sudah menjadi username akun orang tua lain. Periksa menu Akun Orang Tua sebelum melanjutkan.');
+                        header('Location: siswa.php'); exit;
+                    }
+                    $waliUsernameLogin = $identitas;
+                    $waliPasswordSementara = bin2hex(random_bytes(6));
+                    $waliAkunBaru = true;
+                }
+            }
+
             /* kode_kartu: NISN bila diisi & unik, selain itu otomatis */
             $kode = '';
             if ($identitas !== '') {
@@ -116,10 +189,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $foto = simpan_foto_base64(isset($_POST['foto_base64']) ? $_POST['foto_base64'] : '');
 
+            if (!mysqli_begin_transaction($koneksi)) {
+                flash_err('Tidak dapat memulai penyimpanan siswa. Silakan coba kembali.');
+                header('Location: siswa.php'); exit;
+            }
             $ins = mysqli_prepare($koneksi,
                 "INSERT INTO users (kode_kartu, nama, identitas, jenis, jenis_kelamin, kelas_id, no_wa, foto,
                                     username, password, gol_darah, penyakit, alergi, darurat_nama, darurat_no, status_aktif)
                  VALUES (?, ?, ?, 'Siswa', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            if (!$ins) {
+                mysqli_rollback($koneksi);
+                flash_err('Gagal menyiapkan penyimpanan siswa: ' . e(mysqli_error($koneksi)));
+                header('Location: siswa.php'); exit;
+            }
             $identitasNull = ($identitas !== '') ? $identitas : null;
             $jkNull        = ($jk !== '') ? $jk : null;
             $kelasNull     = ($kelas_id > 0) ? $kelas_id : null;
@@ -134,14 +216,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $kode, $nama, $identitasNull, $jkNull, $kelasNull, $waNull, $fotoNull,
                 $username, $password, $golNull, $penyNull, $aleNull, $darNamaNull, $darNoNull, $status);
 
-            if (mysqli_stmt_execute($ins)) {
-                $uid = (int) mysqli_insert_id($koneksi);
-                if ($kelas_id > 0 && $ta_aktif_id > 0) {
-                    sinkron_kelas_anggota($uid, $kelas_id, $ta_aktif_id);
+            $simpanBerhasil = mysqli_stmt_execute($ins);
+            $pesanGagalSimpan = $simpanBerhasil ? '' : mysqli_stmt_error($ins);
+            $uid = $simpanBerhasil ? (int) mysqli_insert_id($koneksi) : 0;
+            if ($simpanBerhasil && $kelas_id > 0 && $ta_aktif_id > 0 && !sinkron_kelas_anggota($uid, $kelas_id, $ta_aktif_id)) {
+                $simpanBerhasil = false;
+                $pesanGagalSimpan = 'Gagal menyimpan keanggotaan kelas siswa.';
+            }
+
+            if ($simpanBerhasil && $akunWaliDiminta) {
+                if ($waliAkunBaru) {
+                    $hashWali = password_hash($waliPasswordSementara, PASSWORD_DEFAULT);
+                    $insWali = mysqli_prepare($koneksi,
+                        "INSERT INTO wali (nama, username, password, no_wa, password_reset_required)
+                         VALUES (?, ?, ?, ?, 1)");
+                    if (!$insWali) {
+                        $simpanBerhasil = false;
+                        $pesanGagalSimpan = 'Gagal menyiapkan akun orang tua: ' . mysqli_error($koneksi);
+                    } else {
+                        mysqli_stmt_bind_param($insWali, 'ssss', $darurat_nama, $waliUsernameLogin, $hashWali, $noWaWali);
+                    }
+                    if ($simpanBerhasil && mysqli_stmt_execute($insWali)) {
+                        $waliIdTerkait = (int) mysqli_insert_id($koneksi);
+                    } elseif ($simpanBerhasil) {
+                        $simpanBerhasil = false;
+                        $pesanGagalSimpan = 'Gagal membuat akun orang tua: ' . mysqli_stmt_error($insWali);
+                    }
                 }
-                flash_ok('Siswa <b>' . e($nama) . '</b> tersimpan dengan kode kartu <b>' . e($kode) . '</b>. Cetak kartu barcodenya di menu <b>Cetak Kartu Barcode</b>.');
+
+                if ($simpanBerhasil) {
+                    $hubungkan = mysqli_prepare($koneksi, "INSERT INTO wali_anak (wali_id, user_id) VALUES (?, ?)");
+                    if (!$hubungkan) {
+                        $simpanBerhasil = false;
+                        $pesanGagalSimpan = 'Gagal menyiapkan hubungan akun orang tua: ' . mysqli_error($koneksi);
+                    } else {
+                        mysqli_stmt_bind_param($hubungkan, 'ii', $waliIdTerkait, $uid);
+                        if (!mysqli_stmt_execute($hubungkan)) {
+                            $simpanBerhasil = false;
+                            $pesanGagalSimpan = 'Gagal menghubungkan akun orang tua ke siswa: ' . mysqli_stmt_error($hubungkan);
+                        }
+                    }
+                }
+            }
+
+            if ($simpanBerhasil && mysqli_commit($koneksi)) {
+                $pesan = 'Siswa <b>' . e($nama) . '</b> tersimpan dengan kode kartu <b>' . e($kode) . '</b>. Cetak kartu barcodenya di menu <b>Cetak Kartu Barcode</b>.';
+                if ($akunWaliDiminta && $waliAkunBaru) {
+                    $pesan .= '<br>Akun orang tua dibuat. Username: <b>' . e($waliUsernameLogin) . '</b> &bull; Kata sandi sementara: <code>' . e($waliPasswordSementara) . '</code>. Berikan secara pribadi; orang tua wajib menggantinya saat login pertama.';
+                } elseif ($akunWaliDiminta) {
+                    $pesan .= '<br>Anak sudah dihubungkan ke akun orang tua yang ada (username: <b>' . e($waliUsernameLogin) . '</b>).';
+                } else {
+                    $pesan .= '<br>Akun orang tua belum dibuat. Isi nama dan nomor WhatsApp orang tua saat menambahkan siswa untuk membuatnya otomatis.';
+                }
+                flash_ok($pesan);
             } else {
-                flash_err('Gagal menyimpan siswa: ' . e(mysqli_stmt_error($ins)));
+                mysqli_rollback($koneksi);
+                $awalanGagal = $akunWaliDiminta ? 'Gagal menyimpan data siswa dan akun orang tua: ' : 'Gagal menyimpan siswa: ';
+                flash_err($awalanGagal . e($pesanGagalSimpan !== '' ? $pesanGagalSimpan : mysqli_error($koneksi)));
             }
         }
         header('Location: siswa.php'); exit;
@@ -485,12 +616,18 @@ require_once '_header.php';
             <input type="text" name="alergi" id="siswa-alergi" class="inp" placeholder="mis. antibiotik, debu">
           </div>
           <div>
-            <label class="lbl">Nama Kontak Darurat (Orang Tua)</label>
+            <label class="lbl">Nama Orang Tua/Wali (untuk akun portal)</label>
             <input type="text" name="darurat_nama" id="siswa-daruratnama" class="inp" placeholder="mis. Ibu Rina">
           </div>
           <div>
-            <label class="lbl">No. Kontak Darurat</label>
-            <input type="text" name="darurat_no" id="siswa-daruratno" class="inp" placeholder="08xxxxxxxxxx">
+            <label class="lbl">No. WhatsApp Orang Tua/Wali</label>
+            <input type="tel" inputmode="tel" name="darurat_no" id="siswa-daruratno" class="inp" placeholder="08xxxxxxxxxx">
+          </div>
+          <div id="wali-akun-info" class="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2.5 flex items-start gap-2">
+            <i data-lucide="key-round" class="w-4 h-4 shrink-0 text-emerald-600 mt-0.5"></i>
+            <p class="text-[10px] leading-relaxed text-emerald-800">
+              Isi nama dan WhatsApp orang tua serta NISN 10 digit untuk membuat akun portal otomatis. Akun orang tua yang memakai nomor sama akan digunakan kembali. Kata sandi sementara ditampilkan sekali setelah disimpan dan wajib diganti saat login pertama.
+            </p>
           </div>
           <div class="sm:col-span-2">
             <label class="lbl">Foto Profil</label>
@@ -551,6 +688,7 @@ function hapusFotoPreview() {
 function bukaFormTambah() {
   document.getElementById('siswa-aksi').value = 'tambah';
   document.getElementById('siswa-id').value = '0';
+  document.getElementById('wali-akun-info').classList.remove('hidden');
   document.getElementById('modal-siswa-judul').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 text-fuchsia-600"></i> Tambah Siswa';
   ['siswa-nama', 'siswa-identitas', 'siswa-wa', 'siswa-username', 'siswa-password', 'siswa-penyakit', 'siswa-alergi', 'siswa-daruratnama', 'siswa-daruratno'].forEach(function (id) {
     document.getElementById(id).value = '';
@@ -572,6 +710,7 @@ function bukaFormEdit(tr) {
   if (!tr) { return; }
   document.getElementById('siswa-aksi').value = 'edit';
   document.getElementById('siswa-id').value = tr.dataset.id;
+  document.getElementById('wali-akun-info').classList.add('hidden');
   document.getElementById('modal-siswa-judul').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-indigo-600"></i> Edit Siswa: ' + tr.dataset.nama;
   document.getElementById('siswa-nama').value = tr.dataset.nama;
   document.getElementById('siswa-jk').value = tr.dataset.jk;

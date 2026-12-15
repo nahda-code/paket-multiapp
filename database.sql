@@ -165,8 +165,9 @@ CREATE TABLE wali (
   id         INT(11)      NOT NULL AUTO_INCREMENT,
   nama       VARCHAR(120) NOT NULL,
   username   VARCHAR(60)  NOT NULL,
-  password   VARCHAR(255) NOT NULL COMMENT 'bawaan plaintext, auto-upgrade ke bcrypt saat login',
+  password   VARCHAR(255) NOT NULL COMMENT 'password_hash; seed plaintext lama auto-upgrade saat login',
   no_wa      VARCHAR(20)  DEFAULT NULL,
+  password_reset_required TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = wajib ganti password sebelum masuk portal',
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_wali_username (username)

@@ -20,6 +20,10 @@ session_start();
 require_once __DIR__ . '/../koneksi.php';
 
 /* ---------- Sudah login (dari sini atau aplikasi lain) ---------- */
+if (isset($_SESSION['wali_setup_id']) && (int) $_SESSION['wali_setup_id'] > 0) {
+    header('Location: ganti_password.php');
+    exit;
+}
 if (isset($_SESSION['wali_id']) && (int) $_SESSION['wali_id'] > 0) {
     header('Location: dashboard.php');
     exit;
@@ -34,13 +38,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Username dan password wajib diisi.';
     } else {
         $stmt = mysqli_prepare($koneksi,
-            "SELECT id, nama, username, password FROM wali WHERE username = ? LIMIT 1");
+            "SELECT id, nama, username, password, password_reset_required FROM wali WHERE username = ? LIMIT 1");
         mysqli_stmt_bind_param($stmt, 's', $username);
         mysqli_stmt_execute($stmt);
         $wali = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
         if ($wali && cek_password($password, $wali['password'], 'wali', (int) $wali['id'])) {
             session_regenerate_id(true);
+            unset($_SESSION['wali_id'], $_SESSION['wali_nama'], $_SESSION['wali_setup_id'], $_SESSION['wali_setup_nama'], $_SESSION['wali_setup_tujuan'], $_SESSION['wali_reset_token']);
+            if ((int) $wali['password_reset_required'] === 1) {
+                $_SESSION['wali_setup_id'] = (int) $wali['id'];
+                $_SESSION['wali_setup_nama'] = $wali['nama'];
+                $_SESSION['wali_setup_tujuan'] = 'orangtua';
+                header('Location: ganti_password.php');
+                exit;
+            }
             $_SESSION['wali_id']   = (int) $wali['id'];
             $_SESSION['wali_nama'] = $wali['nama'];
             header('Location: dashboard.php');
@@ -159,8 +171,9 @@ $tampilkan_demo = get_setting('akun_demo_ortu', '1') === '1';
           <b>Akun demo bawaan sistem:</b> username <span class="font-mono bg-white/70 px-1.5 py-0.5 rounded border border-amber-300">wali</span>
           &bull; password <span class="font-mono bg-white/70 px-1.5 py-0.5 rounded border border-amber-300">wali123</span>
           (terhubung ke anak demo Budi Santoso &amp; Andi Pratama).<br>
-          Untuk orang tua asli: akun dibuat oleh sekolah di aplikasi <b>E-Presensi &rarr; menu Akun Orang Tua</b>,
-          lalu username/password-nya diberikan ke Anda. Petunjuk demo ini bisa disembunyikan sekolah lewat
+          Untuk orang tua asli: akun dapat dibuat otomatis saat siswa ditambahkan, atau dikelola sekolah di
+          <b>E-Presensi &rarr; menu Akun Orang Tua</b>. Kata sandi sementara wajib diganti saat login pertama.
+          Petunjuk demo ini bisa disembunyikan sekolah lewat
           setting <span class="font-mono">akun_demo_ortu = 0</span>.
         </p>
       </div>

@@ -29,6 +29,10 @@ if (!function_exists('label_peran_role')) {
 }
 
 /* Sudah login? langsung ke tujuan */
+if (isset($_SESSION['wali_setup_id']) && (int) $_SESSION['wali_setup_id'] > 0) {
+    header('Location: ../../orangtua/ganti_password.php');
+    exit;
+}
 if (isset($_SESSION['admin_id']) && ($_SESSION['admin_role'] === 'admin' || in_array($_SESSION['admin_role'], $APP['roles'], true))) {
     header('Location: dashboard.php');
     exit;
@@ -122,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kartu'])) {
                 $error = 'Aplikasi ini tidak menyediakan login siswa. Masuk lewat Portal.';
             } else {
                 /* 3. AKUN WALI / ORANG TUA (tabel wali) */
-                $stmt = mysqli_prepare($koneksi, "SELECT id, username, password, nama FROM wali WHERE username = ? LIMIT 1");
+                $stmt = mysqli_prepare($koneksi, "SELECT id, username, password, nama, password_reset_required FROM wali WHERE username = ? LIMIT 1");
                 mysqli_stmt_bind_param($stmt, 's', $username);
                 mysqli_stmt_execute($stmt);
                 $wali = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
@@ -130,7 +134,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kartu'])) {
                 if ($wali && cek_password($password, $wali['password'], 'wali', (int) $wali['id'])) {
                     if ($APP['halaman_wali'] !== '') {
                         session_regenerate_id(true);
-                        $_SESSION['wali_id']   = (int) $wali['id'];
+                        unset($_SESSION['wali_id'], $_SESSION['wali_nama'], $_SESSION['wali_setup_id'], $_SESSION['wali_setup_nama'], $_SESSION['wali_setup_tujuan'], $_SESSION['wali_reset_token']);
+                        if ((int) $wali['password_reset_required'] === 1) {
+                            $_SESSION['wali_setup_id'] = (int) $wali['id'];
+                            $_SESSION['wali_setup_nama'] = $wali['nama'];
+                            $_SESSION['wali_setup_tujuan'] = 'presensi';
+                            header('Location: ../../orangtua/ganti_password.php');
+                            exit;
+                        }
+                        $_SESSION['wali_id'] = (int) $wali['id'];
                         $_SESSION['wali_nama'] = $wali['nama'];
                         header('Location: ' . $APP['halaman_wali']);
                         exit;
