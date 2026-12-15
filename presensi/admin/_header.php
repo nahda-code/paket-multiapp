@@ -220,28 +220,31 @@ foreach ($MENU as $mMenu) {
      ============================================================ */
   #sidebar {
     position: fixed; inset-block: 0; left: 0; width: 272px; z-index: 50;
-    background: linear-gradient(180deg, #0b1220 0%, #0d1526 55%, #0b111f 100%);
-    box-shadow: 20px 0 50px -28px rgba(2,6,23,.55);
+    background: linear-gradient(180deg, #142b32 0%, #17343c 55%, #122830 100%);
+    box-shadow: 20px 0 50px -28px rgba(2,6,23,.42);
     display: flex; flex-direction: column;
     transition: width .28s cubic-bezier(.4,0,.2,1), transform .3s cubic-bezier(.4,0,.2,1);
   }
   #sidebar::before {
     content: ''; position: absolute; top: -140px; left: 50%; transform: translateX(-50%);
     width: 130%; height: 300px; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(<?php echo $aksen_rgb; ?>,.30), transparent 72%);
+    background: radial-gradient(closest-side, rgba(<?php echo $aksen_rgb; ?>,.22), transparent 72%);
   }
   @media (max-width: 1023px) {
-    #sidebar { transform: translateX(-105%); width: 272px !important; box-shadow: 40px 0 90px rgba(2,6,23,.6); }
+    #sidebar { transform: translateX(-105%); width: 272px !important; box-shadow: 40px 0 90px rgba(2,6,23,.48); }
     #sidebar.sidebar-terbuka { transform: translateX(0); }
   }
   @media (min-width: 1024px) {
     body.sidebar-tutup #sidebar { width: 82px; }
     body.sidebar-tutup #sidebar .sidebar-teks,
-    body.sidebar-tutup #sidebar .grup-label span { display: none; }
+    body.sidebar-tutup #sidebar .menu-group-name { display: none; }
+    body.sidebar-tutup #sidebar .menu-group-toggle { justify-content: center; padding-left: 0; padding-right: 0; pointer-events: none; }
+    body.sidebar-tutup #sidebar .menu-group-arrow { display: none; }
+    body.sidebar-tutup #sidebar .menu-grup-konten { display: block !important; }
     body.sidebar-tutup #sidebar .menu-item { justify-content: center; padding-left: 0; padding-right: 0; }
     body.sidebar-tutup #sidebar .grup-label { justify-content: center; }
     body.sidebar-tutup #sidebar .grup-label::after { display: none; }
-    body.sidebar-tutup #sidebar .grup-label::before { content: ''; width: 26px; height: 2px; border-radius: 2px; background: rgba(148,163,184,.28); }
+    body.sidebar-tutup #sidebar .grup-label::before { display: none; }
     body.sidebar-tutup #sidebar .logo-nama { display: none; }
     body.sidebar-tutup #sidebar .logo-ket { display: none; }
     body.sidebar-tutup #sidebar .bawah-teks { display: none; }
@@ -255,20 +258,42 @@ foreach ($MENU as $mMenu) {
     display: flex; align-items: center; gap: 7px;
   }
   .grup-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(148,163,184,.28), transparent); }
+  .menu-group-toggle {
+    width: 100%; cursor: pointer; text-align: left; background: transparent;
+    border-radius: 12px; padding-top: 10px; padding-bottom: 5px;
+    transition: color .2s ease, background .2s ease, transform .2s ease;
+  }
+  .menu-group-toggle:hover { color: #e2e8f0; background: rgba(255,255,255,.045); transform: translateX(2px); }
+  .menu-group-toggle:focus-visible { outline: 2px solid rgba(110,231,183,.8); outline-offset: 2px; }
+  .menu-group-icon-wrap {
+    width: 25px; height: 25px; flex: none; display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(148,163,184,.18); border-radius: 9px;
+    color: #9ce4d0; background: rgba(148,163,184,.08);
+    transition: transform .22s ease, color .22s ease, background .22s ease, border-color .22s ease;
+  }
+  .menu-group-icon { transition: transform .22s ease; }
+  .menu-group-arrow { margin-left: auto; transition: transform .22s ease, color .2s ease; }
+  .menu-group-toggle:hover .menu-group-icon-wrap { transform: translateY(-1px) scale(1.08); color: #d1fae5; border-color: rgba(110,231,183,.35); }
+  .menu-group-toggle:hover .menu-group-icon { transform: rotate(-6deg); }
+  .menu-group-toggle[aria-expanded="true"] { color: #e2e8f0; background: rgba(255,255,255,.035); }
+  .menu-group-toggle[aria-expanded="true"] .menu-group-icon-wrap { color: #a7f3d0; background: rgba(16,185,129,.15); border-color: rgba(110,231,183,.28); }
+  .menu-group-toggle[aria-expanded="true"] .menu-group-arrow { transform: rotate(180deg); color: #a7f3d0; }
+  .menu-grup-konten { padding-left: 4px; }
   .menu-item {
     display: flex; align-items: center; gap: 11px;
     padding: 8px 10px; border-radius: 14px;
     font-size: 13px; font-weight: 700; color: #cbd5e1;
     border: 1px solid transparent;
-    transition: all .2s ease; text-decoration: none;
+    transition: transform .2s ease, color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; text-decoration: none;
     position: relative;
   }
-  .menu-item:hover { color: #f8fafc; background: rgba(255,255,255,.07); }
+  .menu-item:hover { color: #f8fafc; background: rgba(255,255,255,.07); transform: translateX(3px); }
   .menu-tile {
     width: 32px; height: 32px; border-radius: 10px; flex: none;
     display: flex; align-items: center; justify-content: center;
-    border: 1px solid; transition: all .2s ease;
+    border: 1px solid; transition: transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
   }
+  .menu-item:hover .menu-tile { transform: scale(1.08) rotate(-3deg); }
   .menu-item.menu-aktif {
     color: #fff;
     background: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 45%), linear-gradient(180deg, <?php echo $APP['aksen']; ?> 0%, <?php echo $APP['aksen2']; ?> 100%);
@@ -282,6 +307,9 @@ foreach ($MENU as $mMenu) {
   }
   .menu-item.menu-aktif .menu-tile { background: rgba(255,255,255,.22) !important; color: #fff !important; border-color: rgba(255,255,255,.35) !important; }
   .menu-item.menu-aktif:hover { color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 45%), linear-gradient(180deg, <?php echo $APP['aksen']; ?> 0%, <?php echo $APP['aksen2']; ?> 100%); }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-group-toggle, .menu-group-icon-wrap, .menu-group-icon, .menu-group-arrow, .menu-item, .menu-tile { transition: none !important; }
+  }
 
   /* Tombol ciutkan sidebar (desktop) */
   #btn-ciut {
@@ -431,11 +459,45 @@ foreach ($MENU as $mMenu) {
     </div>
   </div>
 
-  <!-- Menu bergrup -->
+  <!-- Menu bergrup dengan dropdown -->
   <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-1 relative">
+    <?php
+      $ikonGrupMenu = array(
+          'Menu Utama' => 'layout-dashboard',
+          'Data Siswa' => 'graduation-cap',
+          'Data Pegawai' => 'briefcase',
+          'Data Master' => 'database',
+          'Presensi Harian' => 'calendar-check',
+          'Kedisiplinan' => 'shield-check',
+          'Laporan & Izin' => 'file-bar-chart',
+          'Pengaturan' => 'settings-2',
+      );
+      $grupMenuAktif = '';
+      $grupMenuSekarang = '';
+      foreach ($MENU_TAMPIL as $itemMenu) {
+          if (isset($itemMenu['grup'])) {
+              $grupMenuSekarang = $itemMenu['grup'];
+          } elseif ($itemMenu['id'] === $aktif) {
+              $grupMenuAktif = $grupMenuSekarang;
+          }
+      }
+      $grupMenuTerbuka = false;
+      $nomorGrupMenu = 0;
+    ?>
     <?php foreach ($MENU_TAMPIL as $m): ?>
       <?php if (isset($m['grup'])): ?>
-      <p class="grup-label"><span><?php echo htmlspecialchars($m['grup']); ?></span></p>
+        <?php if ($grupMenuTerbuka): ?></div><?php endif; ?>
+        <?php $nomorGrupMenu++; $idGrupMenu = 'menu-grup-' . $nomorGrupMenu; $grupMenuTerbuka = true; ?>
+        <button type="button" class="grup-label menu-group-toggle"
+                aria-expanded="<?php echo $m['grup'] === $grupMenuAktif ? 'true' : 'false'; ?>"
+                aria-controls="<?php echo $idGrupMenu; ?>">
+          <span class="menu-group-icon-wrap" aria-hidden="true">
+            <i data-lucide="<?php echo isset($ikonGrupMenu[$m['grup']]) ? $ikonGrupMenu[$m['grup']] : 'folder'; ?>" class="menu-group-icon w-3.5 h-3.5"></i>
+          </span>
+          <span class="menu-group-name"><?php echo htmlspecialchars($m['grup']); ?></span>
+          <i data-lucide="chevron-down" class="menu-group-arrow w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+        </button>
+        <div id="<?php echo $idGrupMenu; ?>" class="menu-grup-konten <?php echo $m['grup'] === $grupMenuAktif ? '' : 'hidden'; ?>">
       <?php else: ?>
       <a href="<?php echo $m['href']; ?>" <?php echo isset($m['luar']) ? 'target="_blank" rel="noopener"' : ''; ?> title="<?php echo htmlspecialchars($m['label']); ?>"
          class="menu-item <?php echo $aktif === $m['id'] ? 'menu-aktif' : ''; ?>">
@@ -451,6 +513,7 @@ foreach ($MENU as $mMenu) {
       </a>
       <?php endif; ?>
     <?php endforeach; ?>
+    <?php if ($grupMenuTerbuka): ?></div><?php endif; ?>
   </nav>
 
   <!-- Bawah sidebar: catatan kecil (bukan menu) -->
@@ -608,6 +671,19 @@ function ciutSidebar() {
   if (el) { el.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }); }
 })();
 if (window.lucide) { lucide.createIcons(); }
+
+/* ---------- Dropdown grup navigasi sidebar ---------- */
+(function () {
+  document.querySelectorAll('.menu-group-toggle').forEach(function (tombol) {
+    tombol.addEventListener('click', function () {
+      var isi = document.getElementById(tombol.getAttribute('aria-controls'));
+      if (!isi) { return; }
+      var buka = tombol.getAttribute('aria-expanded') !== 'true';
+      tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
+      isi.classList.toggle('hidden', !buka);
+    });
+  });
+})();
 
 /* ---------- Switcher ukuran tampilan (kecil/sedang/besar) ---------- */
 (function () {

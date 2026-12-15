@@ -142,7 +142,7 @@ require_once '_header.php';
 <!-- ---------- Kartu statistik ---------- -->
 <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
 
-  <div class="glass glass-hover rounded-2xl p-4 sm:p-5">
+  <div class="glass glass-hover rounded-3xl p-4 sm:p-5">
     <div class="flex items-center justify-between">
       <div>
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Siswa</p>
@@ -154,7 +154,7 @@ require_once '_header.php';
     </div>
   </div>
 
-  <div class="glass glass-hover rounded-2xl p-4 sm:p-5">
+  <div class="glass glass-hover rounded-3xl p-4 sm:p-5">
     <div class="flex items-center justify-between">
       <div>
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Guru</p>
@@ -166,7 +166,7 @@ require_once '_header.php';
     </div>
   </div>
 
-  <div class="glass glass-hover rounded-2xl p-4 sm:p-5">
+  <div class="glass glass-hover rounded-3xl p-4 sm:p-5">
     <div class="flex items-center justify-between">
       <div>
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Staf</p>
@@ -178,7 +178,7 @@ require_once '_header.php';
     </div>
   </div>
 
-  <div class="glass glass-hover rounded-2xl p-4 sm:p-5">
+  <div class="glass glass-hover rounded-3xl p-4 sm:p-5">
     <div class="flex items-center justify-between">
       <div>
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Hadir Hari Ini</p>
@@ -190,7 +190,7 @@ require_once '_header.php';
     </div>
   </div>
 
-  <div class="glass glass-hover rounded-2xl p-4 sm:p-5">
+  <div class="glass glass-hover rounded-3xl p-4 sm:p-5">
     <div class="flex items-center justify-between">
       <div>
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Terlambat</p>
@@ -202,7 +202,7 @@ require_once '_header.php';
     </div>
   </div>
 
-  <div class="glass glass-hover rounded-2xl p-4 sm:p-5">
+  <div class="glass glass-hover rounded-3xl p-4 sm:p-5">
     <div class="flex items-center justify-between">
       <div>
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Belum Pulang</p>
@@ -214,7 +214,7 @@ require_once '_header.php';
     </div>
   </div>
 
-  <div class="glass glass-hover rounded-2xl p-4 sm:p-5">
+  <div class="glass glass-hover rounded-3xl p-4 sm:p-5">
     <div class="flex items-center justify-between">
       <div>
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Izin Menunggu</p>
@@ -226,7 +226,7 @@ require_once '_header.php';
     </div>
   </div>
 
-  <div class="glass glass-hover rounded-2xl p-4 sm:p-5">
+  <div class="glass glass-hover rounded-3xl p-4 sm:p-5">
     <div class="flex items-center justify-between">
       <div>
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Siswa Flag BK</p>
@@ -241,28 +241,28 @@ require_once '_header.php';
 
 <!-- ---------- Aksi cepat ---------- -->
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
-  <a href="../index.php" target="_blank" rel="noopener" class="glass glass-hover rounded-2xl p-4 flex items-center gap-3">
+  <a href="../index.php" target="_blank" rel="noopener" class="glass glass-hover rounded-3xl p-4 flex items-center gap-3">
     <span class="w-10 h-10 rounded-xl btn-glossy flex items-center justify-center shrink-0"><i data-lucide="monitor-play" class="w-5 h-5 text-white"></i></span>
     <span>
       <span class="block text-sm font-extrabold text-slate-800">Layar Kiosk</span>
       <span class="block text-[10px] text-slate-500 font-semibold">Buka gerbang scan kartu</span>
     </span>
   </a>
-  <a href="mobile_scan.php" class="glass glass-hover rounded-2xl p-4 flex items-center gap-3">
+  <a href="mobile_scan.php" class="glass glass-hover rounded-3xl p-4 flex items-center gap-3">
     <span class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center shrink-0"><i data-lucide="smartphone" class="w-5 h-5 text-sky-600"></i></span>
     <span>
       <span class="block text-sm font-extrabold text-slate-800">Scan Mobile</span>
       <span class="block text-[10px] text-slate-500 font-semibold">Presensi via kamera HP</span>
     </span>
   </a>
-  <a href="import_warga.php" class="glass glass-hover rounded-2xl p-4 flex items-center gap-3">
+  <a href="import_warga.php" class="glass glass-hover rounded-3xl p-4 flex items-center gap-3">
     <span class="w-10 h-10 rounded-xl bg-pink-500/10 border border-pink-500/25 flex items-center justify-center shrink-0"><i data-lucide="file-spreadsheet" class="w-5 h-5 text-pink-600"></i></span>
     <span>
       <span class="block text-sm font-extrabold text-slate-800">Import Excel/CSV</span>
       <span class="block text-[10px] text-slate-500 font-semibold">Masukkan data warga massal</span>
     </span>
   </a>
-  <a href="cetak_kartu.php" class="glass glass-hover rounded-2xl p-4 flex items-center gap-3">
+  <a href="cetak_kartu.php" class="glass glass-hover rounded-3xl p-4 flex items-center gap-3">
     <span class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/25 flex items-center justify-center shrink-0"><i data-lucide="credit-card" class="w-5 h-5 text-violet-600"></i></span>
     <span>
       <span class="block text-sm font-extrabold text-slate-800">Cetak Kartu</span>
@@ -272,7 +272,7 @@ require_once '_header.php';
 </div>
 
 <!-- ---------- Scan terakhir hari ini ---------- -->
-<div class="glass rounded-2xl p-5 sm:p-6 mt-5">
+<div class="glass rounded-3xl p-5 sm:p-6 mt-5">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <h2 class="font-extrabold flex items-center gap-2 text-slate-800">
       <i data-lucide="activity" class="w-5 h-5 text-emerald-600"></i> Scan Terakhir Hari Ini
